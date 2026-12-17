@@ -18,6 +18,7 @@ import {
   CLASS_INFO,
   CLASSES,
   LOCATIONS,
+  MASTER_APPEARANCES,
   MAX_STAT,
   NP_TYPES,
   STAT_LABEL,
@@ -225,13 +226,7 @@ function makeBot(g: Game, t: Team, role: "master" | "servant", now: number): Pla
     const name = shuffle(g, BOT_MASTER_NAMES).find((n) => !used.has(n)) ?? `มาสเตอร์ ${t.id}`;
     t.master = {
       name,
-      appearance: pick(g, [
-        "ใส่แว่นกรอบหนา สวมเสื้อคลุมยาว",
-        "ผมสั้นเท่ ใส่แจ็กเก็ตหนัง ท่าทางมั่นใจ",
-        "ชุดนักศึกษา แต่แววตาไม่ธรรมดา",
-        "หญิงชราในผ้าซิ่น ถือไม้เท้าสลักลาย",
-        "สูทดำเรียบกริบ สวมแหวนอัญมณีหลายวง",
-      ]),
+      appearance: pick(g, MASTER_APPEARANCES),
       magecraft: pick(g, BOT_MAGECRAFT),
       wish: pick(g, BOT_WISHES),
       bio: "",

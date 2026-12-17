@@ -2,7 +2,24 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BONUS_POINTS, LOCATIONS, MAX_STAT, NP_TYPES, STAT_LABEL, rank } from "@/lib/game/data";
+import {
+  ALL_PRESETS,
+  BONUS_POINTS,
+  BOT_MAGECRAFT,
+  BOT_MASTER_NAMES,
+  BOT_WISHES,
+  LOCATIONS,
+  MASTER_APPEARANCES,
+  MASTER_BIOS,
+  MAX_STAT,
+  MORE_MASTER_NAMES,
+  MORE_WISHES,
+  NP_TYPES,
+  STAT_LABEL,
+  rank,
+  type BotServantTemplate,
+} from "@/lib/game/data";
+import type { ServantClass } from "@/lib/game/types";
 import type { StatKey } from "@/lib/game/types";
 import type { GameView } from "./api";
 
@@ -122,32 +139,78 @@ function useSheet<T extends Record<string, unknown>>(initial: T, existing: unkno
   return [s, set, setS] as const;
 }
 
+const pickOne = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+
+/** a label with a 🎲 button that fills just this field */
+function Field({ label, onRoll, children }: { label: string; onRoll?: () => void; children: React.ReactNode }) {
+  return (
+    <>
+      <div className="row" style={{ margin: "10px 0 4px", gap: 6 }}>
+        <span style={{ fontSize: 13, color: "var(--muted)", flex: 1 }}>{label}</span>
+        {onRoll && (
+          <button type="button" className="small ghost" title="สุ่มช่องนี้" onClick={onRoll} style={{ padding: "2px 8px" }}>
+            🎲
+          </button>
+        )}
+      </div>
+      {children}
+    </>
+  );
+}
+
+const MASTER_POOLS = {
+  name: [...BOT_MASTER_NAMES, ...MORE_MASTER_NAMES],
+  appearance: MASTER_APPEARANCES,
+  magecraft: BOT_MAGECRAFT,
+  wish: [...BOT_WISHES, ...MORE_WISHES],
+  bio: MASTER_BIOS,
+  home: LOCATIONS.map((l) => l.id),
+};
+
 function MasterForm({ view, busy, onSave }: { view: GameView; busy: boolean; onSave: (s: unknown) => void }) {
-  const [s, set] = useSheet(
+  const [s, set, setS] = useSheet(
     { name: "", appearance: "", magecraft: "", wish: "", bio: "", home: LOCATIONS[0].id },
     view.lobby?.mySheet,
   );
+  const roll = (k: keyof typeof MASTER_POOLS) => () => setS((x) => ({ ...x, [k]: pickOne(MASTER_POOLS[k]) }));
+  const rollAll = () =>
+    setS((x) => {
+      const out = { ...x };
+      for (const k of Object.keys(MASTER_POOLS) as (keyof typeof MASTER_POOLS)[]) out[k] = pickOne(MASTER_POOLS[k]);
+      return out;
+    });
   return (
     <div className="card">
-      <h2>ชีทมาสเตอร์</h2>
-      <label>ชื่อตัวละคร</label>
-      <input value={s.name} onChange={set("name")} maxLength={40} placeholder="เช่น ภูริ วงศ์เวทย์" />
-      <label>รูปลักษณ์ (คนที่เจอเธอจะเห็นข้อนี้)</label>
-      <textarea value={s.appearance} onChange={set("appearance")} maxLength={300} placeholder="ผมยาว ใส่แว่น สวมชุดนักศึกษา..." />
-      <label>สายเวท</label>
-      <input value={s.magecraft} onChange={set("magecraft")} maxLength={200} placeholder="เช่น ไสยศาสตร์ ลงยันต์ / เวทธาตุไฟ" />
-      <label>คำขอต่อจอกศักดิ์สิทธิ์ (ความลับ — แม้แต่เซอร์แวนท์ก็ไม่เห็น)</label>
-      <textarea value={s.wish} onChange={set("wish")} maxLength={300} />
-      <label>ประวัติ (ไม่บังคับ)</label>
-      <textarea value={s.bio} onChange={set("bio")} maxLength={1000} />
-      <label>ที่ตั้งฐาน (บ้าน)</label>
-      <select value={s.home} onChange={set("home")}>
-        {LOCATIONS.map((l) => (
-          <option key={l.id} value={l.id}>
-            {l.icon} {l.name}
-          </option>
-        ))}
-      </select>
+      <div className="row">
+        <h2 style={{ margin: 0, flex: 1 }}>ชีทมาสเตอร์</h2>
+        <button type="button" className="small ghost" onClick={rollAll}>
+          🎲 สุ่มทั้งชีท
+        </button>
+      </div>
+      <Field label="ชื่อตัวละคร" onRoll={roll("name")}>
+        <input value={s.name} onChange={set("name")} maxLength={40} placeholder="เช่น ภูริ วงศ์เวทย์" />
+      </Field>
+      <Field label="รูปลักษณ์ (คนที่เจอเธอจะเห็นข้อนี้)" onRoll={roll("appearance")}>
+        <textarea value={s.appearance} onChange={set("appearance")} maxLength={300} placeholder="ผมยาว ใส่แว่น สวมชุดนักศึกษา..." />
+      </Field>
+      <Field label="สายเวท" onRoll={roll("magecraft")}>
+        <input value={s.magecraft} onChange={set("magecraft")} maxLength={200} placeholder="เช่น ไสยศาสตร์ ลงยันต์ / เวทธาตุไฟ" />
+      </Field>
+      <Field label="คำขอต่อจอกศักดิ์สิทธิ์ (ความลับ — แม้แต่เซอร์แวนท์ก็ไม่เห็น)" onRoll={roll("wish")}>
+        <textarea value={s.wish} onChange={set("wish")} maxLength={300} />
+      </Field>
+      <Field label="ประวัติ (ไม่บังคับ)" onRoll={roll("bio")}>
+        <textarea value={s.bio} onChange={set("bio")} maxLength={1000} />
+      </Field>
+      <Field label="ที่ตั้งฐาน (บ้าน)" onRoll={roll("home")}>
+        <select value={s.home} onChange={set("home")}>
+          {LOCATIONS.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.icon} {l.name}
+            </option>
+          ))}
+        </select>
+      </Field>
       <div style={{ marginTop: 12 }}>
         <button disabled={busy} onClick={() => onSave(s)}>
           {view.me.sheetDone ? "บันทึกการแก้ไข" : "บันทึกชีท"}
@@ -157,8 +220,24 @@ function MasterForm({ view, busy, onSave }: { view: GameView; busy: boolean; onS
   );
 }
 
+const PRESET_LIST: BotServantTemplate[] = ALL_PRESETS.flatMap((g) => g.list);
+type TextKey = "trueName" | "alias" | "appearance" | "legend" | "weakness" | "personality" | "npName" | "npDesc";
+
+function randomBonus(base: Record<StatKey, number>): Partial<Record<StatKey, number>> {
+  const b: Partial<Record<StatKey, number>> = {};
+  const keys = Object.keys(STAT_LABEL) as StatKey[];
+  for (let i = 0; i < BONUS_POINTS; i++) {
+    const open = keys.filter((k) => base[k] + (b[k] ?? 0) < MAX_STAT);
+    if (!open.length) break;
+    const k = pickOne(open);
+    b[k] = (b[k] ?? 0) + 1;
+  }
+  return b;
+}
+
 function ServantForm({ view, busy, onSave }: { view: GameView; busy: boolean; onSave: (s: unknown) => void }) {
   const info = view.lobby!.myClassInfo!;
+  const myClass = view.lobby!.myClass as ServantClass;
   const [s, set, setS] = useSheet(
     {
       trueName: "",
@@ -174,6 +253,7 @@ function ServantForm({ view, busy, onSave }: { view: GameView; busy: boolean; on
     },
     view.lobby?.mySheet,
   );
+  const [preset, setPreset] = useState("");
   const bonus = s.bonus as Partial<Record<StatKey, number>>;
   const used = Object.values(bonus).reduce((a, b) => a + (b ?? 0), 0);
   const bump = (k: StatKey, d: number) =>
@@ -185,24 +265,97 @@ function ServantForm({ view, busy, onSave }: { view: GameView; busy: boolean; on
       return { ...x, bonus: b };
     });
 
+  const fitting = PRESET_LIST.filter((p) => p.classes.includes(myClass));
+  const applyPreset = (p: BotServantTemplate) =>
+    setS((x) => ({
+      ...x,
+      trueName: p.trueName,
+      alias: p.alias,
+      appearance: p.appearance,
+      legend: p.legend,
+      weakness: p.weakness,
+      personality: p.personality,
+      npName: p.npName,
+      npDesc: p.npDesc,
+      npType: p.npType,
+    }));
+  const roll = (k: TextKey) => () => setS((x) => ({ ...x, [k]: pickOne(PRESET_LIST)[k] }));
+  const rollAll = () => {
+    applyPreset(pickOne(fitting.length ? fitting : PRESET_LIST));
+    setS((x) => ({ ...x, bonus: randomBonus(info.base) }));
+    setPreset("");
+  };
+
   return (
     <div className="card">
-      <h2>ชีทเซอร์แวนท์ · {view.lobby?.myClass}</h2>
-      <label>ชื่อจริง (ความลับสูงสุด — ถ้าศัตรูรู้ จะโจมตีจุดอ่อนได้)</label>
-      <input value={s.trueName} onChange={set("trueName")} maxLength={60} placeholder="เช่น ขุนแผน, แม่นาก, สุนทรภู่ ..." />
-      <label>ฉายา (ชื่อที่คนอื่นเรียกก่อนรู้ชื่อจริง)</label>
-      <input value={s.alias} onChange={set("alias")} maxLength={60} placeholder="เช่น หญิงสาวในชุดไทยโบราณ" />
-      <label>รูปลักษณ์</label>
-      <textarea value={s.appearance} onChange={set("appearance")} maxLength={300} />
-      <label>ตำนาน / ประวัติ (ความลับ)</label>
-      <textarea value={s.legend} onChange={set("legend")} maxLength={1000} />
-      <label>จุดอ่อน (ความลับ)</label>
-      <input value={s.weakness} onChange={set("weakness")} maxLength={200} />
-      <label>นิสัย</label>
-      <input value={s.personality} onChange={set("personality")} maxLength={200} />
+      <div className="row">
+        <h2 style={{ margin: 0, flex: 1 }}>ชีทเซอร์แวนท์ · {myClass}</h2>
+        <button type="button" className="small ghost" onClick={rollAll} title="สุ่มตัวละครที่เข้ากับคลาสนี้">
+          🎲 สุ่มทั้งชีท
+        </button>
+      </div>
 
-      <h3 style={{ marginTop: 16 }}>ค่าสถานะ (แจกแต้มโบนัส {BONUS_POINTS - used}/{BONUS_POINTS})</h3>
-      <div className="stats">
+      <Field label="เลือกจากตัวละครสำเร็จรูป (เลือกแล้วแก้ต่อได้)">
+        <select
+          value={preset}
+          onChange={(e) => {
+            setPreset(e.target.value);
+            const p = PRESET_LIST.find((x) => x.trueName === e.target.value);
+            if (p) applyPreset(p);
+          }}
+        >
+          <option value="">— เขียนเอง / ไม่ใช้ตัวสำเร็จรูป —</option>
+          {fitting.length > 0 && (
+            <optgroup label={`⭐ เหมาะกับคลาส ${myClass}`}>
+              {fitting.map((p) => (
+                <option key={p.trueName} value={p.trueName}>
+                  {p.trueName}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {ALL_PRESETS.map((g) => (
+            <optgroup key={g.group} label={g.group}>
+              {g.list
+                .filter((p) => !fitting.includes(p))
+                .map((p) => (
+                  <option key={p.trueName} value={p.trueName}>
+                    {p.trueName} ({p.classes.join("/")})
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
+      </Field>
+
+      <Field label="ชื่อจริง (ความลับสูงสุด — ถ้าศัตรูรู้ จะโจมตีจุดอ่อนได้)" onRoll={roll("trueName")}>
+        <input value={s.trueName} onChange={set("trueName")} maxLength={60} placeholder="เช่น ขุนแผน, แม่นาก, สุนทรภู่ ..." />
+      </Field>
+      <Field label="ฉายา (ชื่อที่คนอื่นเรียกก่อนรู้ชื่อจริง)" onRoll={roll("alias")}>
+        <input value={s.alias} onChange={set("alias")} maxLength={60} placeholder="เช่น หญิงสาวในชุดไทยโบราณ" />
+      </Field>
+      <Field label="รูปลักษณ์" onRoll={roll("appearance")}>
+        <textarea value={s.appearance} onChange={set("appearance")} maxLength={300} />
+      </Field>
+      <Field label="ตำนาน / ประวัติ (ความลับ)" onRoll={roll("legend")}>
+        <textarea value={s.legend} onChange={set("legend")} maxLength={1000} />
+      </Field>
+      <Field label="จุดอ่อน (ความลับ)" onRoll={roll("weakness")}>
+        <input value={s.weakness} onChange={set("weakness")} maxLength={200} />
+      </Field>
+      <Field label="นิสัย" onRoll={roll("personality")}>
+        <input value={s.personality} onChange={set("personality")} maxLength={200} />
+      </Field>
+
+      <div className="row" style={{ marginTop: 16 }}>
+        <h3 style={{ margin: 0, flex: 1 }}>
+          ค่าสถานะ (แจกแต้มโบนัส {BONUS_POINTS - used}/{BONUS_POINTS})
+        </h3>
+        <button type="button" className="small ghost" onClick={() => setS((x) => ({ ...x, bonus: randomBonus(info.base) }))}>
+          🎲
+        </button>
+      </div>
+      <div className="stats" style={{ marginTop: 8 }}>
         {(Object.keys(STAT_LABEL) as StatKey[]).map((k) => (
           <div key={k}>
             <span>{STAT_LABEL[k]}</span>
@@ -220,19 +373,25 @@ function ServantForm({ view, busy, onSave }: { view: GameView; busy: boolean; on
       </div>
 
       <h3 style={{ marginTop: 16 }}>ไม้ตาย (Noble Phantasm) · อันดับ {rank(info.np)}</h3>
-      <label>ชื่อไม้ตาย (ความลับ — ใช้เมื่อไหร่ ชื่อจริงจะถูกเปิดเผย)</label>
-      <input value={s.npName} onChange={set("npName")} maxLength={80} />
-      <label>คำอธิบาย</label>
-      <textarea value={s.npDesc} onChange={set("npDesc")} maxLength={300} />
-      <label>ประเภท</label>
-      <div className="opts">
-        {Object.entries(NP_TYPES).map(([k, v]) => (
-          <button key={k} type="button" className={`opt ${s.npType === k ? "sel" : ""}`} onClick={() => setS((x) => ({ ...x, npType: k }))}>
-            <b>{v.th}</b>
-            <span>{v.desc}</span>
-          </button>
-        ))}
-      </div>
+      <Field label="ชื่อไม้ตาย (ความลับ — ใช้เมื่อไหร่ ชื่อจริงจะถูกเปิดเผย)" onRoll={roll("npName")}>
+        <input value={s.npName} onChange={set("npName")} maxLength={80} />
+      </Field>
+      <Field label="คำอธิบาย" onRoll={roll("npDesc")}>
+        <textarea value={s.npDesc} onChange={set("npDesc")} maxLength={300} />
+      </Field>
+      <Field
+        label="ประเภท"
+        onRoll={() => setS((x) => ({ ...x, npType: pickOne(Object.keys(NP_TYPES)) }))}
+      >
+        <div className="opts">
+          {Object.entries(NP_TYPES).map(([k, v]) => (
+            <button key={k} type="button" className={`opt ${s.npType === k ? "sel" : ""}`} onClick={() => setS((x) => ({ ...x, npType: k }))}>
+              <b>{v.th}</b>
+              <span>{v.desc}</span>
+            </button>
+          ))}
+        </div>
+      </Field>
       <div style={{ marginTop: 12 }}>
         <button disabled={busy} onClick={() => onSave(s)}>
           {view.me.sheetDone ? "บันทึกการแก้ไข" : "บันทึกชีท"}
