@@ -141,12 +141,26 @@ function useSheet<T extends Record<string, unknown>>(initial: T, existing: unkno
 
 const pickOne = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 
-/** a label with a 🎲 button that fills just this field */
-function Field({ label, onRoll, children }: { label: string; onRoll?: () => void; children: React.ReactNode }) {
+/** a label with an optional 🔒 tag, a 🎲 button, and a hint under the input */
+function Field({
+  label,
+  secret,
+  hint,
+  onRoll,
+  children,
+}: {
+  label: string;
+  secret?: boolean;
+  hint?: string;
+  onRoll?: () => void;
+  children: React.ReactNode;
+}) {
   return (
-    <>
-      <div className="row" style={{ margin: "10px 0 4px", gap: 6 }}>
-        <span style={{ fontSize: 13, color: "var(--muted)", flex: 1 }}>{label}</span>
+    <div style={{ marginTop: 12 }}>
+      <div className="row" style={{ marginBottom: 4, gap: 6 }}>
+        <span style={{ fontSize: 14.5, fontWeight: 600, flex: 1 }}>
+          {label} {secret && <span className="pill red">🔒 ลับ</span>}
+        </span>
         {onRoll && (
           <button type="button" className="small ghost" title="สุ่มช่องนี้" onClick={onRoll} style={{ padding: "2px 8px" }}>
             🎲
@@ -154,7 +168,16 @@ function Field({ label, onRoll, children }: { label: string; onRoll?: () => void
         )}
       </div>
       {children}
-    </>
+      {hint && <div className="hint" style={{ marginTop: 3 }}>{hint}</div>}
+    </div>
+  );
+}
+
+function Section({ n, title }: { n: number; title: string }) {
+  return (
+    <div className="step" style={{ marginTop: 22 }}>
+      <i>{n}</i> {title}
+    </div>
   );
 }
 
@@ -187,22 +210,24 @@ function MasterForm({ view, busy, onSave }: { view: GameView; busy: boolean; onS
           🎲 สุ่มทั้งชีท
         </button>
       </div>
+      <Section n={1} title="ตัวตนที่คนอื่นเห็น" />
       <Field label="ชื่อตัวละคร" onRoll={roll("name")}>
         <input value={s.name} onChange={set("name")} maxLength={40} placeholder="เช่น ภูริ วงศ์เวทย์" />
       </Field>
-      <Field label="รูปลักษณ์ (คนที่เจอเธอจะเห็นข้อนี้)" onRoll={roll("appearance")}>
+      <Field label="รูปลักษณ์" hint="คนที่เจอเธอจะเห็นข้อนี้" onRoll={roll("appearance")}>
         <textarea value={s.appearance} onChange={set("appearance")} maxLength={300} placeholder="ผมยาว ใส่แว่น สวมชุดนักศึกษา..." />
       </Field>
       <Field label="สายเวท" onRoll={roll("magecraft")}>
         <input value={s.magecraft} onChange={set("magecraft")} maxLength={200} placeholder="เช่น ไสยศาสตร์ ลงยันต์ / เวทธาตุไฟ" />
       </Field>
-      <Field label="คำขอต่อจอกศักดิ์สิทธิ์ (ความลับ — แม้แต่เซอร์แวนท์ก็ไม่เห็น)" onRoll={roll("wish")}>
+      <Section n={2} title="ความลับ" />
+      <Field label="คำขอต่อจอกศักดิ์สิทธิ์" secret hint="แม้แต่เซอร์แวนท์ของเธอก็ไม่เห็น" onRoll={roll("wish")}>
         <textarea value={s.wish} onChange={set("wish")} maxLength={300} />
       </Field>
-      <Field label="ประวัติ (ไม่บังคับ)" onRoll={roll("bio")}>
+      <Field label="ประวัติ" hint="ไม่บังคับ" onRoll={roll("bio")}>
         <textarea value={s.bio} onChange={set("bio")} maxLength={1000} />
       </Field>
-      <Field label="ที่ตั้งฐาน (บ้าน)" onRoll={roll("home")}>
+      <Field label="ที่ตั้งฐาน (บ้าน)" secret hint="ศัตรูที่รู้ที่ตั้งจะบุกมาได้" onRoll={roll("home")}>
         <select value={s.home} onChange={set("home")}>
           {LOCATIONS.map((l) => (
             <option key={l.id} value={l.id}>
@@ -211,8 +236,8 @@ function MasterForm({ view, busy, onSave }: { view: GameView; busy: boolean; onS
           ))}
         </select>
       </Field>
-      <div style={{ marginTop: 12 }}>
-        <button disabled={busy} onClick={() => onSave(s)}>
+      <div style={{ marginTop: 18 }}>
+        <button className="wide" disabled={busy} onClick={() => onSave(s)}>
           {view.me.sheetDone ? "บันทึกการแก้ไข" : "บันทึกชีท"}
         </button>
       </div>
@@ -295,7 +320,7 @@ function ServantForm({ view, busy, onSave }: { view: GameView; busy: boolean; on
         </button>
       </div>
 
-      <Field label="เลือกจากตัวละครสำเร็จรูป (เลือกแล้วแก้ต่อได้)">
+      <Field label="เริ่มจากตัวสำเร็จรูป" hint="เลือกแล้วแก้ต่อได้ทุกช่อง หรือจะเขียนเองทั้งหมดก็ได้">
         <select
           value={preset}
           onChange={(e) => {
@@ -328,29 +353,32 @@ function ServantForm({ view, busy, onSave }: { view: GameView; busy: boolean; on
         </select>
       </Field>
 
-      <Field label="ชื่อจริง (ความลับสูงสุด — ถ้าศัตรูรู้ จะโจมตีจุดอ่อนได้)" onRoll={roll("trueName")}>
-        <input value={s.trueName} onChange={set("trueName")} maxLength={60} placeholder="เช่น ขุนแผน, แม่นาก, สุนทรภู่ ..." />
-      </Field>
-      <Field label="ฉายา (ชื่อที่คนอื่นเรียกก่อนรู้ชื่อจริง)" onRoll={roll("alias")}>
+      <Section n={1} title="ตัวตนที่คนอื่นเห็น" />
+      <Field label="ฉายา" hint="ชื่อที่คนอื่นเรียกเธอก่อนรู้ชื่อจริง" onRoll={roll("alias")}>
         <input value={s.alias} onChange={set("alias")} maxLength={60} placeholder="เช่น หญิงสาวในชุดไทยโบราณ" />
       </Field>
       <Field label="รูปลักษณ์" onRoll={roll("appearance")}>
         <textarea value={s.appearance} onChange={set("appearance")} maxLength={300} />
       </Field>
-      <Field label="ตำนาน / ประวัติ (ความลับ)" onRoll={roll("legend")}>
-        <textarea value={s.legend} onChange={set("legend")} maxLength={1000} />
-      </Field>
-      <Field label="จุดอ่อน (ความลับ)" onRoll={roll("weakness")}>
-        <input value={s.weakness} onChange={set("weakness")} maxLength={200} />
-      </Field>
       <Field label="นิสัย" onRoll={roll("personality")}>
         <input value={s.personality} onChange={set("personality")} maxLength={200} />
       </Field>
 
-      <div className="row" style={{ marginTop: 16 }}>
-        <h3 style={{ margin: 0, flex: 1 }}>
-          ค่าสถานะ (แจกแต้มโบนัส {BONUS_POINTS - used}/{BONUS_POINTS})
-        </h3>
+      <Section n={2} title="ความลับ" />
+      <Field label="ชื่อจริง" secret hint="ถ้าศัตรูรู้ จะโจมตีเธอแรงขึ้น · แม้แต่มาสเตอร์ก็ไม่รู้จนกว่าเธอจะบอก" onRoll={roll("trueName")}>
+        <input value={s.trueName} onChange={set("trueName")} maxLength={60} placeholder="เช่น ขุนแผน, แม่นาก, สุนทรภู่ ..." />
+      </Field>
+      <Field label="ตำนาน / ประวัติ" secret onRoll={roll("legend")}>
+        <textarea value={s.legend} onChange={set("legend")} maxLength={1000} />
+      </Field>
+      <Field label="จุดอ่อน" secret onRoll={roll("weakness")}>
+        <input value={s.weakness} onChange={set("weakness")} maxLength={200} />
+      </Field>
+
+      <div className="row" style={{ marginTop: 22 }}>
+        <div className="step" style={{ margin: 0, flex: 1 }}>
+          <i>3</i> ค่าสถานะ <span className="small muted">· แจกได้อีก {BONUS_POINTS - used} แต้ม</span>
+        </div>
         <button type="button" className="small ghost" onClick={() => setS((x) => ({ ...x, bonus: randomBonus(info.base) }))}>
           🎲
         </button>
@@ -372,8 +400,8 @@ function ServantForm({ view, busy, onSave }: { view: GameView; busy: boolean; on
         ))}
       </div>
 
-      <h3 style={{ marginTop: 16 }}>ไม้ตาย (Noble Phantasm) · อันดับ {rank(info.np)}</h3>
-      <Field label="ชื่อไม้ตาย (ความลับ — ใช้เมื่อไหร่ ชื่อจริงจะถูกเปิดเผย)" onRoll={roll("npName")}>
+      <Section n={4} title={`ไม้ตาย · อันดับ ${rank(info.np)}`} />
+      <Field label="ชื่อไม้ตาย" secret hint="ใช้ไม้ตายเมื่อไหร่ ทุกคนในฉากจะรู้ชื่อจริงของเธอ" onRoll={roll("npName")}>
         <input value={s.npName} onChange={set("npName")} maxLength={80} />
       </Field>
       <Field label="คำอธิบาย" onRoll={roll("npDesc")}>
@@ -392,8 +420,8 @@ function ServantForm({ view, busy, onSave }: { view: GameView; busy: boolean; on
           ))}
         </div>
       </Field>
-      <div style={{ marginTop: 12 }}>
-        <button disabled={busy} onClick={() => onSave(s)}>
+      <div style={{ marginTop: 18 }}>
+        <button className="wide" disabled={busy} onClick={() => onSave(s)}>
           {view.me.sheetDone ? "บันทึกการแก้ไข" : "บันทึกชีท"}
         </button>
       </div>

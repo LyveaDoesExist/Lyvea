@@ -484,3 +484,297 @@ table.reveal-table th {
   font-size: 12px;
   padding: 30px 0;
 }
+
+/* ================= UX v2 ================= */
+body {
+  font-size: 16px;
+}
+.small {
+  font-size: 13.5px;
+}
+
+/* "what to do now" banner */
+.banner {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  margin: 12px 0 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  color: var(--text);
+  font-weight: 500;
+}
+.banner .ico {
+  font-size: 26px;
+  line-height: 1;
+}
+.banner b {
+  display: block;
+  font-size: 16px;
+}
+.banner span {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.banner.todo {
+  border-color: var(--gold);
+  background: linear-gradient(90deg, #3b2d10, var(--card));
+  box-shadow: 0 0 0 1px #e0b75a55, 0 0 24px #e0b75a22;
+}
+.banner.fight {
+  border-color: var(--red);
+  background: linear-gradient(90deg, #3a1517, var(--card));
+}
+.banner.done {
+  border-color: #245a40;
+  background: linear-gradient(90deg, #12301f, var(--card));
+}
+
+/* mobile: tabs become a bottom navigation bar */
+@media (max-width: 720px) {
+  .tabs.nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    margin: 0;
+    justify-content: space-around;
+    background: rgba(11, 13, 23, 0.97);
+    border-top: 1px solid var(--line);
+    padding: 4px 2px calc(4px + env(safe-area-inset-bottom));
+    overflow: visible;
+  }
+  .tabs.nav .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    font-size: 11.5px;
+    padding: 4px 6px;
+    border-bottom: none;
+    border-top: 2px solid transparent;
+    position: relative;
+    flex: 1;
+  }
+  .tabs.nav .tab .ti {
+    font-size: 20px;
+  }
+  .tabs.nav .tab.active {
+    border-top-color: var(--gold);
+  }
+  .tabs.nav .badge {
+    position: absolute;
+    top: 0;
+    right: 18%;
+  }
+  main.has-nav {
+    padding-bottom: 90px;
+  }
+}
+
+/* step headings */
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 8px;
+  font-weight: 700;
+  color: var(--gold2);
+}
+.step i {
+  font-style: normal;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #1b1405;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+/* big choice cards */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.choice {
+  text-align: left;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 500;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.choice .ci {
+  font-size: 24px;
+}
+.choice b {
+  color: var(--gold2);
+  font-size: 15.5px;
+}
+.choice span {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.choice.sel {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold) inset;
+  background: #2d2a3a;
+}
+.choice.red b {
+  color: #ffb3b1;
+}
+.choice.red.sel {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px var(--red) inset;
+}
+
+/* chips (targets, places) */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  background: var(--card2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 500;
+  border-radius: 99px;
+  padding: 7px 14px;
+  font-size: 14.5px;
+}
+.chip.sel {
+  background: #3a2f14;
+  border-color: var(--gold);
+  color: var(--gold2);
+}
+
+/* summary + confirm */
+.summary {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #0e1122;
+  border: 1px dashed var(--line);
+}
+.summary .row button {
+  flex: 1;
+}
+button.wide {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+}
+
+/* current choice box */
+.chosen {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #12301f;
+  border: 1px solid #245a40;
+  margin-bottom: 6px;
+}
+
+/* versus layout */
+.side-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  margin: 10px 0 6px;
+}
+.side-title.us {
+  color: var(--gold2);
+}
+.side-title.them {
+  color: #ffb3b1;
+}
+.fighter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #11152a;
+  border: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.fighter.us {
+  border-color: #6b5826;
+}
+.fighter.them {
+  border-color: #6b2a2c;
+}
+.fighter .fi {
+  font-size: 20px;
+}
+.fighter .fn {
+  flex: 1;
+  min-width: 0;
+}
+.fighter .fn div:first-child {
+  font-size: 14.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fighter .pct {
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 40px;
+  text-align: right;
+}
+.fighter.gone {
+  opacity: 0.4;
+}
+
+/* command spells box */
+.cmdbox {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #6b2a2c;
+  background: linear-gradient(180deg, #2a1416, #170d10);
+}
+
+/* combat / rules text */
+.rl {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d6d8ea;
+}
+.rl .sub {
+  padding-left: 22px;
+  color: #c3c6dc;
+}
+.rl .dice {
+  color: #7b81a8;
+  font-size: 12px;
+}
+.round {
+  border-top: 1px solid var(--line);
+  padding: 10px 0 4px;
+}
+.round h5 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+}
