@@ -825,6 +825,7 @@ export function tick(g: Game, now: number): boolean {
     let progressed = false;
     for (const s of g.scenes) {
       if (s.ended) continue;
+      fillSceneActions(g, s, false); // bots never make anyone wait (e.g. a servant recalled mid-round)
       if (!sceneReady(g, s)) {
         if (now < s.roundDeadline) continue;
         const randomized = fillSceneActions(g, s, true);
