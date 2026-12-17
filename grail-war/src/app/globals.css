@@ -1,0 +1,486 @@
+:root {
+  --bg: #0b0d17;
+  --bg2: #131729;
+  --card: #181d33;
+  --card2: #1f2541;
+  --line: #2c3458;
+  --text: #e9e6dc;
+  --muted: #9aa0bd;
+  --gold: #e0b75a;
+  --gold2: #f5d58a;
+  --red: #e0524f;
+  --green: #4fbf8a;
+  --blue: #6aa5ff;
+  --violet: #a184ff;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: radial-gradient(1200px 600px at 50% -200px, #2a2150 0%, transparent 60%), var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--gold2);
+}
+
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.title {
+  font-family: var(--font-serif), serif;
+  color: var(--gold2);
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+
+.hero {
+  text-align: center;
+  padding: 36px 0 20px;
+}
+
+.hero h1 {
+  font-size: clamp(28px, 6vw, 44px);
+}
+
+.hero p {
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+
+.card {
+  background: linear-gradient(180deg, var(--card), var(--bg2));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.card h2,
+.card h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-serif), serif;
+  color: var(--gold2);
+  font-weight: 600;
+}
+
+.card h2 {
+  font-size: 20px;
+}
+.card h3 {
+  font-size: 16px;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 720px) {
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 10px 0 4px;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  background: #0e1122;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 15px;
+}
+textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 0;
+}
+
+button,
+.btn {
+  appearance: none;
+  border: 1px solid var(--gold);
+  background: linear-gradient(180deg, #e9c26a, #b98a2c);
+  color: #1b1405;
+  font: inherit;
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+button.ghost {
+  background: transparent;
+  color: var(--gold2);
+}
+button.danger {
+  background: linear-gradient(180deg, #e66b68, #a8302d);
+  border-color: var(--red);
+  color: #fff;
+}
+button.small {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.spacer {
+  flex: 1;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 13px;
+}
+.err {
+  color: #ff9b98;
+  background: #3a1517;
+  border: 1px solid #6b2a2c;
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.ok {
+  color: #9ef0c4;
+}
+
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--card2);
+  color: var(--muted);
+}
+.pill.gold {
+  color: var(--gold2);
+  border-color: #6b5826;
+}
+.pill.red {
+  color: #ffb3b1;
+  border-color: #6b2a2c;
+}
+.pill.green {
+  color: #9ef0c4;
+  border-color: #245a40;
+}
+
+/* role reveal */
+.reveal {
+  text-align: center;
+  padding: 26px 16px;
+  border-radius: var(--radius);
+  border: 1px solid #6b5826;
+  background: radial-gradient(400px 200px at 50% 0%, #3b2d10, transparent), var(--card);
+  margin-bottom: 14px;
+}
+.reveal .big {
+  font-family: var(--font-serif), serif;
+  font-size: clamp(30px, 8vw, 52px);
+  color: var(--gold2);
+  line-height: 1.2;
+}
+
+/* top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(11, 13, 23, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar .wrap {
+  padding-top: 10px;
+  padding-bottom: 0;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  margin-top: 8px;
+}
+.tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  border-radius: 0;
+  padding: 8px 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tab.active {
+  color: var(--gold2);
+  border-bottom-color: var(--gold);
+}
+.badge {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 5px;
+  margin-left: 4px;
+  border-radius: 99px;
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* option cards */
+.opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.opt {
+  text-align: left;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 500;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.opt b {
+  display: block;
+  color: var(--gold2);
+}
+.opt span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.opt.sel {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold) inset;
+  background: #2a2a3c;
+}
+
+/* bars */
+.bar {
+  height: 8px;
+  background: #0e1122;
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.bar > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #46b27f, #8be3b4);
+}
+.bar.mana > i {
+  background: linear-gradient(90deg, #4f73d9, #91b5ff);
+}
+.bar.master > i {
+  background: linear-gradient(90deg, #b07b2a, #f0c66e);
+}
+.bar.low > i {
+  background: linear-gradient(90deg, #a8302d, #ec7b78);
+}
+
+.spells {
+  display: inline-flex;
+  gap: 4px;
+}
+.spells i {
+  width: 14px;
+  height: 22px;
+  border-radius: 3px;
+  background: #3a1517;
+  border: 1px solid #6b2a2c;
+}
+.spells i.on {
+  background: linear-gradient(180deg, #ff6b67, #a8302d);
+  box-shadow: 0 0 8px #ff5a5688;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+.stats div {
+  background: #0e1122;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 2px;
+}
+.stats b {
+  display: block;
+  color: var(--gold2);
+  font-size: 18px;
+}
+.stats span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* log */
+.log-entry {
+  border-left: 3px solid var(--line);
+  padding: 6px 0 6px 12px;
+  margin-bottom: 14px;
+}
+.log-entry h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: var(--gold2);
+}
+.narration {
+  font-family: var(--font-serif), serif;
+  font-size: 16px;
+  color: #f1ead6;
+  white-space: pre-wrap;
+  margin: 4px 0;
+}
+.rules {
+  white-space: pre-wrap;
+  font-size: 13.5px;
+  color: #c8cbe0;
+}
+details summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* chat */
+.chatlist {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.msgs {
+  height: min(55vh, 520px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: #0e1122;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.msg {
+  max-width: 80%;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.msg.mine {
+  align-self: flex-end;
+  background: #3a2f14;
+  border-color: #6b5826;
+}
+.msg .who {
+  font-size: 11px;
+  color: var(--gold2);
+  display: block;
+}
+
+.participant {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  background: #11152a;
+}
+.participant.own {
+  border-color: #6b5826;
+}
+.participant .gone {
+  opacity: 0.45;
+}
+
+.intel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: #11152a;
+  margin-bottom: 10px;
+}
+.intel dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.intel dt {
+  color: var(--muted);
+}
+.intel dd {
+  margin: 0;
+}
+.unknown {
+  color: #6b7196;
+  font-style: italic;
+}
+
+table.reveal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+table.reveal-table td,
+table.reveal-table th {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 6px;
+  text-align: left;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 30px 0;
+}
